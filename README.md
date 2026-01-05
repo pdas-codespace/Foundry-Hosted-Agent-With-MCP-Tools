@@ -1,13 +1,22 @@
-# Foundry Hosted Agent
+# Foundry Hosted Agent with MCP Tools
 
-A concurrent workflow agent deployed on Azure AI Foundry that leverages three specialized agents (researcher, marketer, legal) to respond to product launch strategy inquiries.
+A hosted agent deployed on Azure AI Foundry that integrates with external MCP (Model Context Protocol) tools via Azure API Management for authentication and tracing.
 
 ## Architecture
 
-This agent uses the Microsoft Agent Framework to create a concurrent workflow:
-- **Researcher Agent**: Provides market and product research insights
-- **Marketer Agent**: Crafts marketing strategies and messaging
-- **Legal Agent**: Reviews compliance and policy concerns
+This agent uses the Microsoft Agent Framework with:
+- **MCPStreamableHTTPTool**: Executes MCP tool calls directly within the container (enables full tracing)
+- **HostedMCPTool**: Alternative that delegates tool execution to the Foundry platform
+- **Azure API Management**: Provides secure access to MCP servers with subscription key authentication
+- **OpenTelemetry + Application Insights**: Full observability including tool call tracing
+
+## Features
+
+- 🔧 **MCP Tool Integration**: Connect to any MCP-compliant server
+- 🔐 **APIM Authentication**: Secure MCP access via subscription keys or Managed Identity
+- 📊 **Full Tracing**: OpenTelemetry integration with Azure Monitor/Application Insights
+- 🚀 **CI/CD Pipeline**: GitHub Actions workflow for automated deployment
+- 🐳 **Container-based**: Deployed via Azure Container Registry
 
 ## Prerequisites
 
@@ -15,6 +24,7 @@ This agent uses the Microsoft Agent Framework to create a concurrent workflow:
 - Azure CLI installed and authenticated
 - Access to Azure AI Foundry
 - Azure Container Registry for hosting the agent image
+- Azure API Management (if using APIM for MCP authentication)
 
 ## Setup
 
@@ -41,14 +51,20 @@ cp .env.example .env
 ### 2. Azure Resources Required
 
 - **Azure AI Foundry Account** with a project
-- **Azure OpenAI deployment** (e.g., gpt-4o, gpt-5)
+- **Azure OpenAI deployment** (e.g., gpt-4o)
 - **Azure Container Registry** for hosting the agent image
+- **Azure API Management** (optional) for MCP server authentication
+- **Application Insights** (optional) for tracing
 
 ### 3. Required Permissions
 
 The Foundry Project Managed Identity needs:
 - `Cognitive Services OpenAI User` role on the Azure OpenAI resource
 - `Azure AI User` role on the Foundry project
+
+For APIM-backed MCP tools, configure one of:
+- **Subscription Key**: Pass via `Ocp-Apim-Subscription-Key` header
+- **Managed Identity**: Configure APIM policy to validate JWT from Foundry's managed identity
 
 ## CI/CD Pipeline
 
@@ -77,6 +93,10 @@ gh secret set AGENT_NAME --repo <user-name>/<repo-name> --body "testconcurrentfl
 | `FOUNDRY_ACCOUNT` | Foundry account name | `myfoundryaccount` |
 | `PROJECT_NAME` | Foundry project name | `myproject` |
 | `AGENT_NAME` | Name for the hosted agent | `MyHostedAgent` |
+| `REMOTE_MCP_URL` | MCP server URL (APIM endpoint) | `https://myapim.azure-api.net/mcp/mcp` |
+| `MCP_TOOL_CONNECTION_ID` | Foundry project connection for MCP | `WeatherMCPTool` |
+| `APIM_SUBSCRIPTION_KEY` | APIM subscription key | `abc123...` |
+| `APPLICATIONINSIGHTS_CONNECTION_STRING` | App Insights connection string | `InstrumentationKey=...` |
 
 **Create `AZURE_CREDENTIALS`:**
 ```bash
@@ -142,6 +162,53 @@ az cognitiveservices agent start \
 python callHostedAgent.py
 ```
 You can also test the deployed agent through Foundry Playground.
+
+## MCP Tool Types
+
+This project supports two approaches for MCP tool integration:
+
+### MCPStreamableHTTPTool (Recommended for Tracing)
+- Executes MCP calls **within the container**
+- HTTP requests are visible in Application Insights traces
+- Requires passing authentication headers manually (e.g., `Ocp-Apim-Subscription-Key`)
+
+```python
+MCPStreamableHTTPTool(
+    name="WeatherMCPAPIM",
+    url=os.environ["REMOTE_MCP_URL"],
+    headers={"Ocp-Apim-Subscription-Key": os.environ.get("APIM_SUBSCRIPTION_KEY", "")},
+    description="Weather tool...",
+    approval_mode="never_require"
+)
+```
+
+### HostedMCPTool (Platform-managed)
+- Delegates MCP calls to **Foundry platform**
+- Uses `project_connection_id` for authentication (configured in Foundry portal)
+- Tool calls are NOT visible in your Application Insights (platform-managed)
+
+```python
+HostedMCPTool(
+    name="WeatherMCPAPIM",
+    url=os.environ["REMOTE_MCP_URL"],
+    description="Weather tool...",
+    approval_mode="never_require"
+)
+```
+
+## Project Structure
+
+```
+├── main.py                 # Hosted agent entry point with MCP tools
+├── registerAgent.py        # Agent registration script with tools config
+├── callHostedAgent.py      # Client script to invoke the hosted agent
+├── Dockerfile              # Container image definition
+├── requirements.txt        # Python dependencies
+├── agent.yaml              # Declarative agent manifest (optional)
+├── .env.example            # Environment variable template
+└── .github/workflows/
+    └── deploy-agent.yml    # CI/CD pipeline
+```
 
 ## Security Notes
 

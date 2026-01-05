@@ -1,34 +1,22 @@
-# Unique identifier/name for this agent
-name: agents-in-workflow
-# Brief description of what this agent does
-description: >
-  A workflow agent that responds to product launch strategy inquiries by concurrently leveraging insights from three specialized agents.
+name: weather-hosted-agent-with-mcp
+description: This Agent can access and provide weather information using MCP (Model Context Protocol).
 metadata:
-  # Categorization tags for organizing and discovering agents
-  authors:
-    - Microsoft Agent Framework Team
   tags:
-    - Azure AI AgentServer
+    - Microsoft Foundry Hosted-Agent
+    - MCP
     - Microsoft Agent Framework
-    - Workflows
+  authors:
+    - pdas-codespace
 template:
-  name: agents-in-workflow
-  # The type of agent - "hosted" for HOBO, "container" for COBO
+  name: weather-hosted-agent-with-mcp
   kind: hosted
   protocols:
     - protocol: responses
+      version: v1
   environment_variables:
-    - name: AZURE_OPENAI_ENDPOINT
-      value: ${AZURE_OPENAI_ENDPOINT}
-    - name: AZURE_OPENAI_CHAT_DEPLOYMENT_NAME
-      value: "{{chat}}"
-    #- name: AZURE_TENANT_ID
-    #  value: ${AZURE_TENANT_ID}
-    #- name: AZURE_CLIENT_ID
-    #value: ${AZURE_CLIENT_ID}
-    # name: AZURE_CLIENT_SECRET
-    #value: ${AZURE_CLIENT_SECRET}
+    - name: AZURE_AI_MODEL_DEPLOYMENT_NAME
+      value: "{{model}}"
 resources:
   - kind: model
     id: gpt-5
-    name: chat
+    name: model

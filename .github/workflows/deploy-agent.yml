@@ -64,6 +64,10 @@ jobs:
           AGENT_CONTAINER_IMAGE: ${{ secrets.ACR_NAME }}.azurecr.io/${{ secrets.IMAGE_NAME }}:${{ steps.version.outputs.VERSION }}
           AGENT_NAME: ${{ secrets.AGENT_NAME }}
           AZURE_OPENAI_ENDPOINT: ${{ secrets.AZURE_OPENAI_ENDPOINT }}
+          REMOTE_MCP_URL: ${{ secrets.REMOTE_MCP_URL }}
+          MCP_TOOL_CONNECTION_ID: ${{ secrets.MCP_TOOL_CONNECTION_ID }}
+          APIM_SUBSCRIPTION_KEY: ${{ secrets.APIM_SUBSCRIPTION_KEY }}
+          APPLICATIONINSIGHTS_CONNECTION_STRING: ${{ secrets.APPLICATIONINSIGHTS_CONNECTION_STRING }}
         run: |
           python -c "
           import os
@@ -83,11 +87,25 @@ jobs:
                   cpu='1',
                   memory='2Gi',
                   image=os.environ['AGENT_CONTAINER_IMAGE'],
+                  tools=[
+                      {
+                          'type': 'mcp',
+                          'server_label': 'WeatherMCPAPIM',
+                          'server_url': os.environ['REMOTE_MCP_URL'],
+                          'require_approval': 'never',
+                          'project_connection_id': os.environ.get('MCP_TOOL_CONNECTION_ID', 'WeatherMCPTool')
+                      }
+                  ],
                   environment_variables={
                       'AZURE_AI_PROJECT_ENDPOINT': os.environ['AZURE_AI_PROJECT_ENDPOINT'],
-                      'AZURE_OPENAI_CHAT_DEPLOYMENT_NAME': 'gpt-5',
-                      'MODEL_NAME': 'gpt-5',
-                      'AZURE_OPENAI_ENDPOINT': os.environ['AZURE_OPENAI_ENDPOINT']
+                      'MODEL_NAME': 'gpt-4o',
+                      'AZURE_OPENAI_CHAT_DEPLOYMENT_NAME': 'gpt-4o',
+                      'AZURE_OPENAI_ENDPOINT': os.environ['AZURE_OPENAI_ENDPOINT'],
+                      'REMOTE_MCP_URL': os.environ['REMOTE_MCP_URL'],
+                      'APIM_SUBSCRIPTION_KEY': os.environ.get('APIM_SUBSCRIPTION_KEY', ''),
+                      'AZURE_TRACING_GEN_AI_CONTENT_RECORDING_ENABLED': 'true',
+                      'AZURE_SDK_TRACING_IMPLEMENTATION': 'opentelemetry',
+                      'APPLICATIONINSIGHTS_CONNECTION_STRING': os.environ.get('APPLICATIONINSIGHTS_CONNECTION_STRING', '')
                   }
               )
           )
