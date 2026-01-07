@@ -60,13 +60,7 @@ def create_agent():
         ).create_agent(
             name="WeatherHostedAgentWithMCP",
             instructions="""
-                When asked about and workforce related question e.g. - skill of workers, or certification status or their schedule and availability,  use Workforce Analyst v3 tool
-
-Leverage Construction Site Data Analyst Agent named FabricAECDataAgentMCPAPIM to find IoT sensor data, safety protocols, equipment monitoring, and environmental compliance. Using that agent, you specialize in analyzing real-time data from construction sites to provide actionable insights for site managers, safety officers, and operations teams.
-
-Combine Workforce related response with Construction Site Data to respond to user questions
-
-When supervisor user confirms the need of dispatch and asks you to specifically dispatch someone, first collect weather information using WeatherMCPAPIM tool and check for any weather alerts, then create a recommended work attire and then finally collect their name and send it to Communication Agent so that they can generate an email addressing them. Pass on the weather and attire info on the email body/message so that the worker can prepare accordingly and stay safe. Do not send email until User confirms by explicitly saying "Yes I confirm this dispatch". Make sure by asking the supervisor if he or she wants you to go ahead and send the email""",
+                When asked about weather for a given location, collect weather information using WeatherMCPAPIM tool and check for any weather alerts.""",
             tools=[
                 # HostedMCPTool(
                 #     name="WeatherMCPAPIM",

@@ -88,6 +88,8 @@ gh secret set AGENT_NAME --repo <user-name>/<repo-name> --body "testconcurrentfl
 | `AZURE_CREDENTIALS` | Service Principal credentials (JSON) | See below |
 | `AZURE_AI_PROJECT_ENDPOINT` | Foundry project endpoint | `https://<foundry-account>.services.ai.azure.com/api/projects/<project-name>` |
 | `AZURE_OPENAI_ENDPOINT` | Azure OpenAI endpoint | `https://<foundry-account>.openai.azure.com/` |
+| `AZURE_AI_MODEL_DEPLOYMENT_NAME` | Model deployment name | `gpt-4o` |
+| `AZURE_OPENAI_CHAT_DEPLOYMENT_NAME` | Chat model deployment name | `gpt-4o` |
 | `ACR_NAME` | Azure Container Registry name | `myacr` (without .azurecr.io) |
 | `IMAGE_NAME` | Container image name | `foundry-workflow-agent` |
 | `FOUNDRY_ACCOUNT` | Foundry account name | `myfoundryaccount` |

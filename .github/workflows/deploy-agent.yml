@@ -64,6 +64,8 @@ jobs:
           AGENT_CONTAINER_IMAGE: ${{ secrets.ACR_NAME }}.azurecr.io/${{ secrets.IMAGE_NAME }}:${{ steps.version.outputs.VERSION }}
           AGENT_NAME: ${{ secrets.AGENT_NAME }}
           AZURE_OPENAI_ENDPOINT: ${{ secrets.AZURE_OPENAI_ENDPOINT }}
+          AZURE_AI_MODEL_DEPLOYMENT_NAME: ${{ secrets.AZURE_AI_MODEL_DEPLOYMENT_NAME }}
+          AZURE_OPENAI_CHAT_DEPLOYMENT_NAME: ${{ secrets.AZURE_OPENAI_CHAT_DEPLOYMENT_NAME }}
           REMOTE_MCP_URL: ${{ secrets.REMOTE_MCP_URL }}
           MCP_TOOL_CONNECTION_ID: ${{ secrets.MCP_TOOL_CONNECTION_ID }}
           APIM_SUBSCRIPTION_KEY: ${{ secrets.APIM_SUBSCRIPTION_KEY }}
@@ -98,8 +100,8 @@ jobs:
                   ],
                   environment_variables={
                       'AZURE_AI_PROJECT_ENDPOINT': os.environ['AZURE_AI_PROJECT_ENDPOINT'],
-                      'MODEL_NAME': 'gpt-4o',
-                      'AZURE_OPENAI_CHAT_DEPLOYMENT_NAME': 'gpt-4o',
+                      'AZURE_AI_MODEL_DEPLOYMENT_NAME': os.environ.get('AZURE_AI_MODEL_DEPLOYMENT_NAME', 'gpt-4o'),
+                      'AZURE_OPENAI_CHAT_DEPLOYMENT_NAME': os.environ.get('AZURE_OPENAI_CHAT_DEPLOYMENT_NAME', 'gpt-4o'),
                       'AZURE_OPENAI_ENDPOINT': os.environ['AZURE_OPENAI_ENDPOINT'],
                       'REMOTE_MCP_URL': os.environ['REMOTE_MCP_URL'],
                       'APIM_SUBSCRIPTION_KEY': os.environ.get('APIM_SUBSCRIPTION_KEY', ''),

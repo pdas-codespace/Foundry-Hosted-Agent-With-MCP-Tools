@@ -49,11 +49,11 @@ agent = client.agents.create_version(
         ],
         environment_variables={
             "AZURE_AI_PROJECT_ENDPOINT": os.getenv("AZURE_AI_PROJECT_ENDPOINT"),
-            "MODEL_NAME": "gpt-4o",
-            "AZURE_OPENAI_CHAT_DEPLOYMENT_NAME": "gpt-4o",
+            "AZURE_AI_MODEL_DEPLOYMENT_NAME": os.getenv("AZURE_AI_MODEL_DEPLOYMENT_NAME"),
+            "AZURE_OPENAI_CHAT_DEPLOYMENT_NAME": os.getenv("AZURE_OPENAI_CHAT_DEPLOYMENT_NAME"),
             "AZURE_OPENAI_ENDPOINT": os.getenv("AZURE_OPENAI_ENDPOINT"),
             "REMOTE_MCP_URL": os.getenv("REMOTE_MCP_URL"),
-            "FABRIC_DATAAGENT_MCP_URL": os.getenv("FABRIC_DATAAGENT_MCP_URL"),
+            #"FABRIC_DATAAGENT_MCP_URL": os.getenv("FABRIC_DATAAGENT_MCP_URL"),
             "APIM_SUBSCRIPTION_KEY": os.getenv("APIM_SUBSCRIPTION_KEY", ""),
             # Tracing configuration
             "AZURE_TRACING_GEN_AI_CONTENT_RECORDING_ENABLED": "true",

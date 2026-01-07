@@ -18,5 +18,5 @@ template:
       value: "{{model}}"
 resources:
   - kind: model
-    id: gpt-5
+    id: gpt-4o
     name: model
